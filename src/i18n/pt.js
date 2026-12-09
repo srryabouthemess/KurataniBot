@@ -295,11 +295,11 @@ module.exports = ({ ADMIN }) => ({
   whatif_hypothetical:     'hipotética',
 
   nochoke_none:            'Nenhuma play encontrada.',
-  nochoke_no_chokes:       (name) => `**${name}** não tem choke no top 100 — nada a corrigir.`,
+  nochoke_no_chokes:       (name, limit) => `**${name}** não tem choke com até ${limit} miss no top 100 — nada a corrigir.`,
   nochoke_gain:            (before, after, gain) =>
     `**Total pp:** ${before} → **${after}pp** (**+${gain}**)`,
   nochoke_removed:         'Removidos',
-  nochoke_footer:          (page, total, label) => `Página ${page}/${total} · ${label}`,
+  nochoke_footer:          (page, total, label, limit) => `Página ${page}/${total} · ${label} · Limite de miss: ${limit}`,
   nochoke_error:           'Erro ao montar o top sem choke.',
 
   topif_none:              'Nenhuma play encontrada.',

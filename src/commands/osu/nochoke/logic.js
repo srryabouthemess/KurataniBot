@@ -7,9 +7,11 @@
 const { weightedPP } = require('../../../weightedPP');
 const { hitCounts } = require('../../../hits');
 
-// Acima disto a play não é mais "um choke" e sim outra corrida: o FC vira uma
-// fantasia (rafs tinha play de 169 miss pagando 1048pp de FC contra 64 reais),
-// e o top "sem choke" deixava de descrever o jogador. Fica no valor real.
+// Padrão do limite de miss. Acima disto a play não é mais "um choke" e sim
+// outra corrida: o FC vira uma fantasia (rafs tinha play de 169 miss pagando
+// 1048pp de FC contra 64 reais), e o top "sem choke" deixava de descrever o
+// jogador. Fica no valor real. A opção `miss_limit` do comando troca o teto,
+// como o `miss_limit` do nochoke do Bathbot (lá o padrão é sem limite).
 const MISS_LIMIT     = 20;
 
 /** Acurácia (0–100) a partir dos hits; e a que a play teria com os misses virando 300. */
@@ -66,23 +68,24 @@ function fcGrade(play) {
  * a ordem de pp da API) — o embed mostra a posição de origem da play, não o
  * lugar dela na lista reordenada.
  *
- * Play com mais de `MISS_LIMIT` misses fica no pp real: acima disso o FC não é
+ * Play com mais de `missLimit` misses fica no pp real: acima disso o FC não é
  * mais "o mesmo jogador sem o choke".
  *
  * @param {{pp: number}[]} plays  top plays JÁ ORDENADAS por pp decrescente (como a API devolve)
  * @param {(number|null)[]} fcpps paralelo a `plays`: o PP de FC, ou null quando a play já é FC
  * @param {number} profilePP      `user.statistics.pp` — o total publicado no perfil
+ * @param {number} [missLimit]    teto de misses de uma play desfeita (padrão `MISS_LIMIT`)
  * @returns {{entries: {play: object, pp: number, unchoked: boolean, origIndex: number}[],
  *            totalAntes: number, totalDepois: number, ganho: number, corrigidos: number}}
  */
-function unchoke(plays, fcpps, profilePP) {
+function unchoke(plays, fcpps, profilePP, missLimit = MISS_LIMIT) {
   const entries = plays.map((play, i) => {
     const fc = fcpps[i];
     const { nmiss } = hitCounts(play);
     // Só conta como choke desfeito quando o FC pagaria MAIS. Um FC que daria
     // menos (possível no Relax, onde o motor é outro) não é correção nenhuma.
-    // E play acima do MISS_LIMIT fica de fora — o FC dela é fantasia.
-    const unchoked = Number.isFinite(fc) && fc > play.pp && nmiss <= MISS_LIMIT;
+    // E play acima do limite de miss fica de fora — o FC dela é fantasia.
+    const unchoked = Number.isFinite(fc) && fc > play.pp && nmiss <= missLimit;
     return { play, pp: unchoked ? fc : play.pp, unchoked, origIndex: i + 1 };
   });
 

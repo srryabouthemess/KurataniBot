@@ -88,6 +88,22 @@ test('play acima de 20 misses não é desfeita, mesmo com FC maior', () => {
   assert.ok(r.entries.some(e => e.pp === 250 && !e.unchoked));
 });
 
+test('miss_limit troca o teto do limite de miss', () => {
+  const plays = [
+    { pp: 300, statistics: { count_miss: 5 } },
+    { pp: 250, statistics: { count_miss: 21 } },
+    { pp: 200, statistics: { count_miss: 20 } },
+  ];
+  const fcpps = [800, 900, 700];
+
+  // Teto 5: só a de 5 miss é desfeita.
+  assert.equal(unchoke(plays, fcpps, 1000, 5).corrigidos, 1);
+  // Teto 0: nenhuma (todas têm miss).
+  assert.equal(unchoke(plays, fcpps, 1000, 0).corrigidos, 0);
+  // Teto alto: a de 21 entra também.
+  assert.equal(unchoke(plays, fcpps, 1000, 1000).corrigidos, 3);
+});
+
 test('sem statistics na play, o limite de miss não barra (conta como 0)', () => {
   const r = unchoke([{ pp: 100 }], [400], 500);
   assert.equal(r.corrigidos, 1);

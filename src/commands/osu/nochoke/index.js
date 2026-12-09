@@ -10,7 +10,7 @@ const { mapLimit } = require('../../../lib/concurrency');
 const { t } = require('../../../i18n');
 const { logError } = require('../../../lib/logger');
 const { safeEditReply } = require('../../../replies');
-const { unchoke } = require('./logic');
+const { unchoke, MISS_LIMIT } = require('./logic');
 const { linhaPlay } = require('./embed');
 
 const { ppLegivel } = playEmbed;
@@ -47,7 +47,19 @@ module.exports = {
         .setDescriptionLocalizations({ 'pt-BR': 'Qual servidor usar? (padrão: o do seu link)' })
         .setRequired(false)
         .addChoices(...servers.rootChoices())
-    )),
+    ))
+    // Depois do `modo:` de propósito: no modo texto a ordem posicional é a da
+    // declaração, então `k!nc mrekk 5` cai aqui (servidor e modo recusam o 5
+    // por serem lista fechada). `k!nc 5` sozinho continua sendo o jogador "5"
+    // — há nick só de dígitos no Daycore; para o próprio top, `miss_limit:5`.
+    .addIntegerOption(option =>
+      option
+        .setName('miss_limit')
+        .setDescription(`Only unchoke plays with at most this many misses (default: ${MISS_LIMIT})`)
+        .setDescriptionLocalizations({ 'pt-BR': `Só desfaz o choke de plays com até esse tanto de miss (padrão: ${MISS_LIMIT})` })
+        .setRequired(false)
+        .setMinValue(0)
+    ),
 
   async execute(interaction) {
     const s        = t(interaction);
@@ -57,6 +69,7 @@ module.exports = {
     }
 
     const { mode } = resolved;
+    const missLimit = interaction.options.getInteger('miss_limit') ?? MISS_LIMIT;
     await interaction.deferReply();
 
     try {
@@ -88,10 +101,10 @@ module.exports = {
       );
 
       const { entries, totalAntes, totalDepois, ganho, corrigidos } =
-        unchoke(enriched, fcpps, user.statistics?.pp);
+        unchoke(enriched, fcpps, user.statistics?.pp, missLimit);
 
       if (corrigidos === 0) {
-        return interaction.editReply(s.nochoke_no_chokes(user.username));
+        return interaction.editReply(s.nochoke_no_chokes(user.username, missLimit));
       }
 
       const totalPages = Math.ceil(entries.length / PAGE_SIZE);
@@ -122,7 +135,7 @@ module.exports = {
           .setAuthor(playEmbed.author(user, mode, s))
           .setThumbnail(user.avatar_url ?? null)
           .setDescription(`${totalLine}\n\n${blocos.join('\n\n')}`)
-          .setFooter({ text: s.nochoke_footer(page + 1, totalPages, osu.getModeLabel(mode)) });
+          .setFooter({ text: s.nochoke_footer(page + 1, totalPages, osu.getModeLabel(mode), missLimit) });
       }
 
       await paginate(interaction, {

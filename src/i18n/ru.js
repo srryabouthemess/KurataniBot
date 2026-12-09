@@ -279,11 +279,11 @@ module.exports = ({ ADMIN }) => ({
   whatif_hypothetical:     'гипотетический',
 
   nochoke_none:            'Плеи не найдены.',
-  nochoke_no_chokes:       (name) => `У **${name}** нет чоков в топ 100 — исправлять нечего.`,
+  nochoke_no_chokes:       (name, limit) => `У **${name}** нет чоков с ${limit} миссами или меньше в топ 100 — исправлять нечего.`,
   nochoke_gain:            (before, after, gain) =>
     `**Total pp:** ${before} → **${after}pp** (**+${gain}**)`,
   nochoke_removed:         'Удалено',
-  nochoke_footer:          (page, total, label) => `Страница ${page}/${total} · ${label}`,
+  nochoke_footer:          (page, total, label, limit) => `Страница ${page}/${total} · ${label} · Лимит миссов: ${limit}`,
   nochoke_error:           'Ошибка при сборке топа без чоков.',
 
   topif_none:              'Плеи не найдены.',
