@@ -27,6 +27,16 @@ module.exports = {
   // bot/dispatch.js).
   defer: false,
 
+  prefix: {
+    // Sem a guarda, a sobra de um nick com espaço sem aspas (`k!nc nome do
+    // cara`) cairia no `miss_limit` e o erro seria "precisa ser inteiro" em vez
+    // do erro de uso que lembra das aspas — mesmo motivo das guardas do /top.
+    // Número negativo passa, para o coerce responder "fora do intervalo".
+    guards: {
+      miss_limit: value => /^[+-]?\d+$/.test(value),
+    },
+  },
+
   data: modo.addOption(new SlashCommandBuilder()
     .setName('nochoke')
     .setDescription("Show a player's top plays re-scored as if every choke had been an FC")

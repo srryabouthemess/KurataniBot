@@ -279,7 +279,7 @@ module.exports = ({ ADMIN }) => ({
   whatif_hypothetical:     'hypothetical',
 
   nochoke_none:            'No plays found.',
-  nochoke_no_chokes:       (name, limit) => `**${name}** has no chokes with up to ${limit} misses in their top 100 — nothing to fix.`,
+  nochoke_no_chokes:       (name, limit) => `**${name}** has no chokes with up to ${limit} miss${limit === 1 ? '' : 'es'} in their top 100 — nothing to fix.`,
   nochoke_gain:            (before, after, gain) =>
     `**Total pp:** ${before} → **${after}pp** (**+${gain}**)`,
   nochoke_removed:         'Removed',

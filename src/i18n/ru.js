@@ -279,7 +279,7 @@ module.exports = ({ ADMIN }) => ({
   whatif_hypothetical:     'гипотетический',
 
   nochoke_none:            'Плеи не найдены.',
-  nochoke_no_chokes:       (name, limit) => `У **${name}** нет чоков с ${limit} миссами или меньше в топ 100 — исправлять нечего.`,
+  nochoke_no_chokes:       (name, limit) => `У **${name}** нет чоков с лимитом миссов ${limit} в топ 100 — исправлять нечего.`,
   nochoke_gain:            (before, after, gain) =>
     `**Total pp:** ${before} → **${after}pp** (**+${gain}**)`,
   nochoke_removed:         'Удалено',

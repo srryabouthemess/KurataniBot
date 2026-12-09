@@ -98,10 +98,15 @@ test('miss_limit troca o teto do limite de miss', () => {
 
   // Teto 5: só a de 5 miss é desfeita.
   assert.equal(unchoke(plays, fcpps, 1000, 5).corrigidos, 1);
-  // Teto 0: nenhuma (todas têm miss).
+  // Teto 0: nenhuma destas (todas têm miss).
   assert.equal(unchoke(plays, fcpps, 1000, 0).corrigidos, 0);
   // Teto alto: a de 21 entra também.
   assert.equal(unchoke(plays, fcpps, 1000, 1000).corrigidos, 3);
+});
+
+test('miss_limit 0 ainda desfaz choke sem miss (slider break)', () => {
+  const plays = [{ pp: 100, statistics: { count_miss: 0 } }];
+  assert.equal(unchoke(plays, [400], 500, 0).corrigidos, 1);
 });
 
 test('sem statistics na play, o limite de miss não barra (conta como 0)', () => {
