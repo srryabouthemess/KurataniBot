@@ -26,7 +26,7 @@
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",
     "mysql2": "^3.24.6",
-    "redis": "^6.3.1",
+    "redis": "^6.4.0",
     "akatsuki-pp-akatsuki": "file:vendor/akatsuki-pp-akatsuki",
     "akatsuki-pp-daycore": "file:vendor/akatsuki-pp-daycore",
     "rosu-pp-bancho": "file:vendor/rosu-pp-bancho",
