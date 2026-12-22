@@ -25,7 +25,7 @@
     "axios": "^1.21.1",
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",
-    "mysql2": "^3.24.6",
+    "mysql2": "^3.25.0",
     "redis": "^6.3.1",
     "akatsuki-pp-akatsuki": "file:vendor/akatsuki-pp-akatsuki",
     "akatsuki-pp-daycore": "file:vendor/akatsuki-pp-daycore",
